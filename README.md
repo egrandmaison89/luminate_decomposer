@@ -46,7 +46,7 @@ your_pagebuilder_hierarchical_workflow/
 
 1. **Download the script**:
    ```bash
-   curl -O https://raw.githubusercontent.com/your-repo/luminate_pagebuilder_decomposer.py
+   curl -O https://raw.githubusercontent.com/egrandmaison89/luminate_decomposer/refs/heads/master/luminate_pagebuilder_decomposer.py
    ```
    
    Or simply copy the `luminate_pagebuilder_decomposer.py` file to your local machine.
