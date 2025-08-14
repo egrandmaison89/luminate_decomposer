@@ -1,0 +1,87 @@
+# Sensitive Configuration Files
+config.json
+config.yml
+.env
+.env.local
+.env.production
+.env.staging
+
+# Credentials and API Keys
+**/credentials/
+**/secrets/
+*.key
+*.pem
+*.p12
+*.crt
+
+# Logs and Debug Files
+*.log
+logs/
+debug/
+*.debug
+
+# Backup Files
+backups/
+*.backup
+*.bak
+*~
+
+# Browser Automation
+chromedriver*
+geckodriver*
+selenium-debug.log
+screenshots/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# IDE Files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary Files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Downloaded PageBuilder Content
+downloaded_pagebuilders/
+pagebuilder_backups/ 

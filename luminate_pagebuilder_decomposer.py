@@ -13,6 +13,8 @@ import requests
 import os
 import sys
 import shutil
+import json
+from datetime import datetime
 from typing import Dict, List, Tuple, Set, Optional
 from urllib.parse import urljoin
 from collections import defaultdict
@@ -191,6 +193,60 @@ class HierarchicalLuminateWorkflow:
         print(f"🌳 Hierarchy levels: {self._calculate_max_depth(hierarchy, main_pagename)}")
         
         return created_files
+    
+    def create_hierarchical_structure_with_upload_prep(self, main_pagename: str, output_dir: str = None) -> Tuple[Dict[str, str], str]:
+        """Create hierarchical structure and prepare upload manifest for secure uploader"""
+        # Run the existing decomposer
+        created_files = self.create_hierarchical_structure(main_pagename, output_dir)
+        
+        if not created_files:
+            return created_files, ""
+        
+        # Calculate upload order (dependencies first)
+        upload_order = self._calculate_upload_order(created_files, main_pagename)
+        
+        # Create upload manifest
+        manifest = {
+            "pagename": main_pagename,
+            "files": created_files,
+            "upload_order": upload_order,
+            "timestamp": datetime.now().isoformat(),
+            "total_files": len(created_files),
+            "decomposer_version": "1.0.0"
+        }
+        
+        if output_dir is None:
+            output_dir = f"{main_pagename}_hierarchical_workflow"
+        
+        manifest_path = f"{output_dir}/upload_manifest.json"
+        with open(manifest_path, 'w') as f:
+            json.dump(manifest, f, indent=2)
+        
+        print(f"📋 Upload manifest created: {manifest_path}")
+        print(f"\n🔒 To upload changes securely:")
+        print(f"   1. Copy this folder to your private repository")
+        print(f"   2. Configure credentials in private repo")
+        print(f"   3. Run: python secure_upload.py upload {manifest_path}")
+        print(f"\n⚠️  Remember: Keep credentials in the private repo only!")
+        
+        return created_files, manifest_path
+    
+    def _calculate_upload_order(self, created_files: Dict[str, str], main_pagename: str) -> List[str]:
+        """Calculate optimal upload order (leaf components first, then parents)"""
+        # For now, use reverse order - upload leaves first, main page last
+        # This ensures S51 tags reference existing content
+        upload_order = []
+        
+        # Add all components except main page
+        for pagename in created_files.keys():
+            if pagename != main_pagename:
+                upload_order.append(pagename)
+        
+        # Add main page last
+        if main_pagename in created_files:
+            upload_order.append(main_pagename)
+        
+        return upload_order
     
     def _create_component_hierarchy(self, pagename: str, hierarchy: Dict[str, List[str]], 
                                   parent_path: str, level: int = 1) -> Dict[str, str]:
@@ -466,25 +522,48 @@ Each PageBuilder gets:
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python3 luminate_pagebuilder_decomposer.py <pagename> [output_directory]")
+        print("Usage: python3 luminate_pagebuilder_decomposer.py <pagename> [output_directory] [--with-upload-prep]")
         print("Example: python3 luminate_pagebuilder_decomposer.py imaginedisplay_cancer")
+        print("Example: python3 luminate_pagebuilder_decomposer.py imaginedisplay_cancer --with-upload-prep")
         sys.exit(1)
     
     pagename = sys.argv[1]
-    output_dir = sys.argv[2] if len(sys.argv) > 2 else None
+    output_dir = None
+    with_upload_prep = False
+    
+    # Parse arguments
+    for i, arg in enumerate(sys.argv[2:], 2):
+        if arg == "--with-upload-prep":
+            with_upload_prep = True
+        elif not arg.startswith("--"):
+            output_dir = arg
     
     workflow = HierarchicalLuminateWorkflow()
-    created_files = workflow.create_hierarchical_structure(pagename, output_dir)
+    
+    if with_upload_prep:
+        created_files, manifest_path = workflow.create_hierarchical_structure_with_upload_prep(pagename, output_dir)
+    else:
+        created_files = workflow.create_hierarchical_structure(pagename, output_dir)
+        manifest_path = None
     
     if created_files:
         print(f"\n🎉 Successfully created hierarchical workflow!")
         print(f"📁 Main file: {created_files.get(pagename, 'N/A')}")
         print(f"📁 Total components: {len(created_files) - 1}")
+        
+        if manifest_path:
+            print(f"📋 Upload manifest: {manifest_path}")
+        
         print(f"\n💡 Next steps:")
         print(f"   1. Explore the hierarchical component structure")
         print(f"   2. Edit components at their appropriate nesting level")
         print(f"   3. Use the documentation to navigate the hierarchy")
-        print(f"   4. Upload changes back to Luminate Online")
+        
+        if manifest_path:
+            print(f"   4. Copy folder to private repo and upload securely")
+        else:
+            print(f"   4. Upload changes back to Luminate Online")
+            print(f"   💡 Tip: Use --with-upload-prep to generate upload manifest")
     else:
         print("❌ Failed to create hierarchical workflow")
         sys.exit(1)

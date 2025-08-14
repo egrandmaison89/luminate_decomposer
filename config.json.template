@@ -1,0 +1,24 @@
+{
+  "luminate": {
+    "base_url": "https://danafarber.jimmyfund.org",
+    "username": "YOUR_LUMINATE_USERNAME",
+    "password": "YOUR_LUMINATE_PASSWORD"
+  },
+  "upload_settings": {
+    "delay_between_uploads": 2,
+    "max_retries": 3,
+    "backup_before_upload": true,
+    "headless_browser": true,
+    "browser_timeout": 30
+  },
+  "security": {
+    "enable_backups": true,
+    "backup_directory": "./backups",
+    "log_uploads": true,
+    "verify_upload_success": true
+  },
+  "notification": {
+    "email_on_completion": false,
+    "email_address": "your.email@example.com"
+  }
+} 

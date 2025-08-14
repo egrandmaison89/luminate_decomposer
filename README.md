@@ -1,193 +1,223 @@
-# Luminate Online PageBuilder Decomposer
+# Luminate Online Secure Uploader
 
-A Python tool that automatically decomposes Luminate Online PageBuilders into organized, hierarchical file structures for easier development and maintenance.
+🔒 **PRIVATE REPOSITORY** - Contains secure credentials and upload functionality for Luminate Online PageBuilders.
 
 ## Overview
 
-When working with Luminate Online PageBuilders, developers often need to edit complex nested components that reference each other through S51 tags. This tool solves that problem by:
+This is the private companion to the [luminate_decomposer](https://github.com/yourusername/luminate_decomposer) public repository. It provides secure browser automation to upload PageBuilder content back to Luminate Online with your login credentials.
 
-1. **Fetching** the complete PageBuilder structure from Luminate Online
-2. **Analyzing** all nested dependencies automatically  
-3. **Reconstructing** the original S51 tag structure you see when editing
-4. **Organizing** components in a logical hierarchy that mirrors their actual relationships
+## Features
 
-## What This Tool Does
+- 🔐 **Secure Authentication** - Credentials stored in gitignored config file
+- 💾 **Automatic Backups** - Creates timestamped backups before each upload
+- 📊 **Progress Tracking** - Visual progress bars and detailed logging
+- 🔄 **Batch Operations** - Upload multiple PageBuilders at once
+- ⚠️ **Error Handling** - Robust error handling with retry logic
+- 🧪 **Dry Run Mode** - Test uploads without making changes
+- 📋 **Manifest-Based** - Works with manifest files from the decomposer
 
-### Before: Complex Nested Structure
-- One large PageBuilder with rendered HTML content
-- Hidden dependencies between components
-- Difficult to understand what references what
+## Security Features
 
-### After: Clean Development Environment
-```
-your_pagebuilder_hierarchical_workflow/
-├── your_pagebuilder.html              # Main file with S51 tags
-├── components/                        # Direct dependencies only
-│   ├── component_a.html
-│   ├── component_b.html  
-│   ├── component_a_components/        # Nested dependencies
-│   │   ├── sub_component_1.html
-│   │   └── sub_component_2.html
-│   └── component_b_components/
-│       └── sub_component_3.html
-├── docs/                              # Complete documentation
-│   ├── hierarchy_map.md
-│   └── file_locations.md
-└── README.md
+- ✅ All sensitive files are gitignored
+- ✅ Credentials never appear in code or logs
+- ✅ Automatic backup before any changes
+- ✅ Session cleanup after operations
+- ✅ Secure browser automation with minimal permissions
+
+## Setup
+
+### 1. Install Dependencies
+
+```bash
+pip install -r requirements.txt
 ```
 
-## Prerequisites
+### 2. Configure Credentials
 
-- **Python 3.6+**
-- **Internet connection** (to fetch PageBuilders from Luminate Online)
-- **Access to your Luminate Online site** (the script fetches from public URLs)
+```bash
+# Create config file from template
+python secure_upload.py setup
 
-## Installation
+# Edit config.json with your credentials
+nano config.json
+```
 
-1. **Download the script**:
-   ```bash
-   curl -O https://raw.githubusercontent.com/egrandmaison89/luminate_decomposer/refs/heads/master/luminate_pagebuilder_decomposer.py
-   ```
-   
-   Or simply copy the `luminate_pagebuilder_decomposer.py` file to your local machine.
+Required configuration:
+```json
+{
+  "luminate": {
+    "base_url": "https://danafarber.jimmyfund.org",
+    "username": "your_actual_username",
+    "password": "your_actual_password"
+  }
+}
+```
 
-2. **Install required Python packages**:
-   ```bash
-   pip install requests
-   ```
+### 3. Test Authentication
 
-3. **Make the script executable** (optional):
-   ```bash
-   chmod +x luminate_pagebuilder_decomposer.py
-   ```
+```bash
+python secure_upload.py test-auth
+```
 
 ## Usage
 
-### Basic Usage
+### Basic Upload
+
+Upload all PageBuilders from a decomposer manifest:
+
 ```bash
-python3 luminate_pagebuilder_decomposer.py <pagename>
+python secure_upload.py upload /path/to/manifest.json
 ```
 
-### Examples
+### Advanced Options
+
 ```bash
-# Decompose a PageBuilder called "imaginedisplay_cancer"
-python3 luminate_pagebuilder_decomposer.py imaginedisplay_cancer
+# Dry run (preview without uploading)
+python secure_upload.py upload manifest.json --dry-run
 
-# Specify a custom output directory
-python3 luminate_pagebuilder_decomposer.py imaginedisplay_cancer ./my_custom_folder
+# Upload specific PageBuilders only
+python secure_upload.py upload manifest.json --include "header" --include "footer"
+
+# Exclude certain PageBuilders
+python secure_upload.py upload manifest.json --exclude "backup_"
+
+# Verbose output
+python secure_upload.py upload manifest.json --verbose
 ```
 
-### Configuration
+### Complete Workflow
 
-By default, the script fetches from `https://danafarber.jimmyfund.org`. To use with a different Luminate Online site, edit the `base_url` in the script:
+1. **Decompose** (in public repo):
+   ```bash
+   cd /path/to/luminate_decomposer
+   python luminate_pagebuilder_decomposer.py imaginedisplay_cancer
+   ```
 
-```python
-class HierarchicalLuminateWorkflow:
-    def __init__(self, base_url: str = "https://your-site.org"):
-        # ... rest of the code
+2. **Copy files** to private repo:
+   ```bash
+   cp -r imaginedisplay_cancer_hierarchical_workflow /path/to/private/repo/
+   ```
+
+3. **Upload** (in private repo):
+   ```bash
+   cd /path/to/private/repo
+   python secure_upload.py upload imaginedisplay_cancer_hierarchical_workflow/upload_manifest.json
+   ```
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `upload` | Upload PageBuilders from manifest file |
+| `test-auth` | Test authentication with Luminate |
+| `setup` | Create config.json from template |
+| `validate-config` | Validate configuration file |
+
+## File Structure
+
+```
+luminate_decomposer_private/
+├── .gitignore                 # Protects sensitive files
+├── config.json.template       # Template for credentials
+├── config.json               # Your actual credentials (GITIGNORED)
+├── requirements.txt           # Python dependencies
+├── luminate_uploader.py       # Core uploader class
+├── secure_upload.py           # Command-line interface
+├── backups/                   # Automatic backups (GITIGNORED)
+├── logs/                      # Upload logs (GITIGNORED)
+└── README.md                  # This file
 ```
 
-## How It Works
+## Configuration Options
 
-### 1. Discovery Phase
-The script fetches the PageBuilder with debug information enabled (`s_debug=true`) to see all the HTML comments that show nested relationships:
-
-```html
-<!-- Begin content from page: component_name -->
-<div>Rendered content here...</div>
-<!-- End of page content from page: component_name -->
+### Upload Settings
+```json
+{
+  "upload_settings": {
+    "delay_between_uploads": 2,     // Seconds between uploads
+    "max_retries": 3,               // Retry failed uploads
+    "backup_before_upload": true,   // Create backups
+    "headless_browser": true,       // Run browser in background
+    "browser_timeout": 30           // Browser timeout in seconds
+  }
+}
 ```
 
-### 2. Hierarchy Mapping
-It recursively discovers all nested PageBuilders by following these debug comments, building a complete dependency tree.
-
-### 3. File Organization
-- **Top level**: Only components directly referenced by S51 tags in the main PageBuilder
-- **Nested levels**: Components organized under their parent in `[parent]_components/` folders
-- **Clean separation**: Each component gets its own HTML file
-
-### 4. Documentation Generation
-Automatically creates:
-- **Hierarchy maps** showing the complete dependency tree
-- **File location guides** for easy navigation
-- **Development workflow instructions**
-
-## Output Structure
-
-### Main PageBuilder File
-Contains only S51 tags, matching exactly what you see when editing in Luminate Online:
-```html
-[[S51:reus_dm_global_stylesheet]]
-[[S51:reus_dm_imaginedisplay_stylesheet]]
-<div>Your static HTML content</div>
-[[S51:reus_supporthelps_container]]
+### Security Settings
+```json
+{
+  "security": {
+    "enable_backups": true,         // Enable automatic backups
+    "backup_directory": "./backups", // Backup location
+    "log_uploads": true,            // Log upload activities
+    "verify_upload_success": true   // Verify uploads completed
+  }
+}
 ```
 
-### Component Files
-Each component is saved as clean HTML without debug comments, ready for editing.
+## Backup System
 
-### Documentation
-- `README.md` - Overview and navigation guide
-- `docs/hierarchy_map.md` - Complete dependency tree
-- `docs/file_locations.md` - Quick reference for finding files
+The uploader automatically creates backups before any upload:
+- **Location**: `./backups/` directory
+- **Format**: `{pagebuilder_name}_backup_{timestamp}.html`
+- **Retention**: Manual cleanup (review and delete old backups as needed)
 
-## Development Workflow
+## Logging
 
-1. **Run the decomposer** on your PageBuilder
-2. **Edit components** at their appropriate nesting level
-3. **Upload changes** back to Luminate Online
-4. **Test** on your live page
-
-### Finding Components
-- **Direct dependencies**: Check `components/` folder
-- **Nested dependencies**: Look in `[parent]_components/` subfolders
-- **Use documentation**: Refer to `docs/file_locations.md` for quick lookups
+Upload activities are logged to:
+- **Console**: Real-time progress and status
+- **File**: `luminate_upload.log` (detailed logs)
 
 ## Troubleshooting
 
-### Common Issues
+### Authentication Issues
+```bash
+# Test your credentials
+python secure_upload.py test-auth
 
-**"Error fetching [pagename]"**
-- Check that the PageBuilder name is correct
-- Ensure the PageBuilder exists and is published
-- Verify your internet connection
-
-**"Could not fetch debug HTML"**
-- The PageBuilder might not exist
-- Check that `s_debug=true` is supported on your Luminate Online instance
-- Verify the base URL is correct for your site
-
-**Empty components folder**
-- The main PageBuilder might not contain any S51 tags
-- Check that the PageBuilder has nested components
-
-### Getting Help
-
-1. Check the generated `README.md` in your output folder for PageBuilder-specific guidance
-2. Review the `docs/hierarchy_map.md` to understand the component relationships
-3. Use the `docs/file_locations.md` for quick file navigation
-
-## Contributing
-
-This tool was developed for Dana-Farber Cancer Institute's Luminate Online implementation but can be adapted for any Luminate Online site.
-
-### Customization Options
-
-**Change the base URL**:
-```python
-workflow = HierarchicalLuminateWorkflow("https://your-site.org")
+# Validate config file
+python secure_upload.py validate-config
 ```
 
-**Modify URL patterns**:
-Edit the `debug_url_template` and `clean_url_template` in the class constructor.
+### Browser Issues
+- Ensure Chrome is installed
+- Check your network connection
+- Try disabling headless mode in config.json
 
-**Add custom component categorization**:
-Modify the `_get_pagebuilder_purpose()` and `_get_pagebuilder_type()` methods.
+### Upload Failures
+- Check the backup files to see what was there before
+- Review logs in `luminate_upload.log`
+- Try uploading individual PageBuilders to isolate issues
 
-## License
+## Best Practices
 
-This project is open source. Feel free to use, modify, and distribute as needed.
+1. **Always test first**: Use `--dry-run` before actual uploads
+2. **Regular backups**: The system creates automatic backups, but consider manual backups for critical changes
+3. **Credential security**: Never commit config.json or share credentials
+4. **Network stability**: Ensure stable internet connection for uploads
+5. **Monitor logs**: Check logs for any warnings or errors
+
+## Security Considerations
+
+⚠️ **IMPORTANT SECURITY NOTES**:
+
+1. **Never commit config.json** - Contains your login credentials
+2. **Keep this repo private** - Contains sensitive upload functionality
+3. **Use strong passwords** - Your Luminate account should have a strong password
+4. **Regular credential rotation** - Change passwords periodically
+5. **Monitor upload logs** - Review logs for unauthorized activity
+
+## Support
+
+For issues with:
+- **Public decomposer**: Open issue in the public luminate_decomposer repo
+- **Private uploader**: Review logs and troubleshooting section above
+- **Luminate Online**: Contact your organization's Luminate administrator
+
+## Version History
+
+- **v1.0.0**: Initial release with secure upload functionality
 
 ---
 
-**Happy PageBuilder development! 🚀** 
+🔒 **Remember**: This repository contains sensitive credentials. Keep it private and secure! 
